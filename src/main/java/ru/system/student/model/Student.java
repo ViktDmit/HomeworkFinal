@@ -1,6 +1,5 @@
 package ru.system.student.model;
 
-import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,15 +11,14 @@ import lombok.ToString;
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
-public class Passport {
+public class Student {
 
-  private String name;
-  private String lastName;
-  private LocalDate birthDate;
-  private String birthPlace;
-  private String series;
   private String number;
 
+  private String eMail;
 
+  private String address;
+
+  private Faculty faculty;
 
 }
