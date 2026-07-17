@@ -16,50 +16,44 @@ public class StudentController {
 
   public String getStudent(GetStudentDTO studentDTO) {
     try {
-      validatePassport(studentDTO.getSeries(), studentDTO.getNumber());
-      return studentService.getStudent(studentDTO.getSeries(), studentDTO.getNumber());
+      validatePassport(studentDTO.series(), studentDTO.number());
+      return studentService.getStudent(studentDTO.series(), studentDTO.number());
     } catch (IllegalArgumentException e) {
       return e.getMessage();
     }
   }
 
   public boolean deleteStudent(DeleteStudentDTO studentDTO) {
-    validatePassport(studentDTO.getSeries(), studentDTO.getNumber());
-    return studentService.deleteStudent(studentDTO.getSeries(), studentDTO.getNumber());
+    validatePassport(studentDTO.series(), studentDTO.number());
+    return studentService.deleteStudent(studentDTO.series(), studentDTO.number());
   }
 
   public boolean saveStudent(SaveStudentDTO saveStudentDTO) {
-    validatePassport(saveStudentDTO.getSeries(), saveStudentDTO.getNumber());
-    Faculty faculty = findFacultyByName(saveStudentDTO.getFacultyName());
-    if (faculty == null) {
-      throw new IllegalArgumentException("Факультет с названием '" + saveStudentDTO.getFacultyName() + "' не найден!");
-    }
+    validatePassport(saveStudentDTO.series(), saveStudentDTO.number());
+    Faculty faculty = getFacultyOrThrow(saveStudentDTO.facultyName());
     return studentService.saveStudent(
-        saveStudentDTO.getName(),
-        saveStudentDTO.getLastName(),
-        saveStudentDTO.getSeries(),
-        saveStudentDTO.getNumber(),
-        saveStudentDTO.getBirthDate(),
-        saveStudentDTO.getBirthPlace(),
+        saveStudentDTO.name(),
+        saveStudentDTO.lastName(),
+        saveStudentDTO.series(),
+        saveStudentDTO.number(),
+        saveStudentDTO.birthDate(),
+        saveStudentDTO.birthPlace(),
         faculty,
-        saveStudentDTO.getPhoneNumber(),
-        saveStudentDTO.getEMail(),
-        saveStudentDTO.getAddress()
+        saveStudentDTO.phoneNumber(),
+        saveStudentDTO.eMail(),
+        saveStudentDTO.address()
     );
   }
 
-
   public void validateFaculty(String facultyName) {
-    if (findFacultyByName(facultyName) == null) {
-      throw new IllegalArgumentException("Факультет с названием '" + facultyName + "' не найден!");
-    }
+    getFacultyOrThrow(facultyName);
   }
 
-  private Faculty findFacultyByName(String name) {
-    return FACULTIES
-        .stream()
-        .filter(fac -> fac.getName().equals(name))
+  private Faculty getFacultyOrThrow(String facultyName) {
+    return FACULTIES.stream()
+        .filter(fac -> fac.name().equals(facultyName))
         .findFirst()
-        .orElse(null);
+        .orElseThrow(() -> new IllegalArgumentException(
+            "Факультет с названием '" + facultyName + "' не найден!"));
   }
 }

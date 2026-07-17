@@ -1,6 +1,5 @@
 package ru.system.student.service.impl;
 
-import static ru.system.student.database.Database.FACULTIES;
 import static ru.system.student.database.Database.STUDENTS;
 
 import java.time.LocalDate;
@@ -11,14 +10,17 @@ import ru.system.student.service.StudentService;
 
 public class StudentServiceImpl implements StudentService {
 
-  @Override
-  public String getStudent(String series, String number) {
-    Passport passport = STUDENTS.keySet()
-        .stream()
-        .filter(student -> student.getSeries().equals(series) && student.getNumber().equals(number))
+  private Passport findPassportBySeriesAndNumber(String series, String number) {
+    return STUDENTS.keySet().stream()
+        .filter(p -> p.series().equals(series) && p.number().equals(number))
         .findFirst()
         .orElse(null);
-    if (passport == null){
+  }
+
+  @Override
+  public String getStudent(String series, String number) {
+    Passport passport = findPassportBySeriesAndNumber(series, number);
+    if (passport == null) {
       return "Студента с подобными данными в системе нет!";
     }
     return STUDENTS.get(passport).toString();
@@ -26,15 +28,10 @@ public class StudentServiceImpl implements StudentService {
 
   @Override
   public boolean deleteStudent(String series, String number) {
-    Passport passport = STUDENTS.keySet()
-        .stream()
-        .filter(student -> student.getSeries().equals(series) && student.getNumber().equals(number))
-        .findFirst()
-        .orElse(null);
-    if (passport == null){
+    Passport passport = findPassportBySeriesAndNumber(series, number);
+    if (passport == null) {
       return false;
-    } else
-    {
+    } else {
       STUDENTS.remove(passport);
       return true;
     }
@@ -45,14 +42,10 @@ public class StudentServiceImpl implements StudentService {
       LocalDate birthDate, String birthPlace, Faculty faculty,
       String phoneNumber, String eMail, String address) {
 
-
-    boolean exists = STUDENTS.keySet().stream()
-        .anyMatch(p -> p.getSeries().equals(series) && p.getNumber().equals(number));
-
-    if (exists) {
-      throw new IllegalArgumentException("Студент с такой серией и номером паспорта уже существует!");
+    if (findPassportBySeriesAndNumber(series, number) != null) {
+      throw new IllegalArgumentException(
+          "Студент с такой серией и номером паспорта уже существует!");
     }
-
 
     Passport passport = new Passport(name, lastName, birthDate, birthPlace, series, number);
     Student student = new Student(phoneNumber, eMail, address, faculty);

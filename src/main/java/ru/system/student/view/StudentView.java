@@ -1,13 +1,12 @@
 package ru.system.student.view;
 
-import static ru.system.student.util.DateUtils.formatStringToDate;
-
 import java.time.LocalDate;
 import java.util.Scanner;
 import ru.system.student.controller.StudentController;
 import ru.system.student.dto.DeleteStudentDTO;
 import ru.system.student.dto.GetStudentDTO;
 import ru.system.student.dto.SaveStudentDTO;
+import ru.system.student.util.DateUtils;
 import ru.system.student.validation.StudentValidation;
 
 public class StudentView {
@@ -24,96 +23,125 @@ public class StudentView {
       System.out.println("2. Удалить студента");
       System.out.println("3. Добавление студента");
 
-      int choice;
-      try {
-        String input = scanner.nextLine();
-        choice = Integer.parseInt(input.trim());
-      } catch (NumberFormatException e) {
+      int choice = readMenuChoice(scanner);
+      if (choice < 0 || choice > 3) {
         System.out.println("Введите корректные данные!");
         continue;
       }
 
-      if (choice == 0) {
-        System.out.println("Выход из программы.");
-        break;
-      } else if (choice == 1) {
-        String value = getStudent(scanner);
-        System.out.println(value);
-      } else if (choice == 2) {
-        try {
-          boolean isDeleted = deleteStudent(scanner);
-          if (isDeleted) {
-            System.out.println("Студент успешно удален!");
-          } else {
-            System.out.println("Ошибка при удалении студента!");
-            System.out.println("Перепроверьте данные!");
+      switch (choice) {
+        case 0:
+          System.out.println("Выход из программы.");
+          return;
+        case 1:
+          String value = getStudent(scanner);
+          System.out.println(value);
+          break;
+        case 2:
+          try {
+            if (deleteStudent(scanner)) {
+              System.out.println("Студент успешно удален!");
+            } else {
+              System.out.println("Ошибка при удалении студента!");
+              System.out.println("Перепроверьте данные!");
+            }
+          } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
           }
-        } catch (IllegalArgumentException e) {
-          System.out.println("Ошибка: " + e.getMessage());
-        }
-      } else if (choice == 3) {
-        try {
-          boolean isSaved = saveStudent(scanner);
-          if (isSaved) {
-            System.out.println("Студент успешно создан!");
-          } else {
-            System.out.println("Ошибка при создании студента!");
-            System.out.println("Перепроверьте данные!");
+          break;
+        case 3:
+          try {
+            if (saveStudent(scanner)) {
+              System.out.println("Студент успешно создан!");
+            } else {
+              System.out.println("Ошибка при создании студента!");
+              System.out.println("Перепроверьте данные!");
+            }
+          } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
           }
-        } catch (IllegalArgumentException e) {
-          System.out.println("Ошибка: " + e.getMessage());
+          break;
+      }
+    }
+  }
+
+  private static String readString(Scanner scanner, String prompt) {
+    System.out.println(prompt);
+    return scanner.nextLine();
+  }
+
+  private static String readStringNonEmpty(Scanner scanner, String prompt) {
+    while (true) {
+      System.out.println(prompt);
+      String input = scanner.nextLine();
+      if (input != null && !input.trim().isEmpty()) {
+        return input.trim();
+      }
+      System.out.println("Поле не может быть пустым. Пожалуйста, введите значение.");
+    }
+  }
+
+  private static LocalDate readDate(Scanner scanner, String prompt) {
+    while (true) {
+      System.out.println(prompt + " (формат yyyy-MM-dd):");
+      String input = scanner.nextLine();
+      try {
+        return DateUtils.formatStringToDate(input);
+      } catch (IllegalArgumentException e) {
+        System.out.println(e.getMessage());
+      }
+    }
+  }
+
+  private static int readMenuChoice(Scanner scanner) {
+    while (true) {
+      try {
+        String input = scanner.nextLine();
+        if (input.trim().isEmpty()) {
+          System.out.println("Введите число от 0 до 3.");
+          continue;
         }
-      } else {
-        System.out.println("Введите корректные данные!");
+        return Integer.parseInt(input.trim());
+      } catch (NumberFormatException e) {
+        System.out.println("Введите число от 0 до 3.");
       }
     }
   }
 
   private static String getStudent(Scanner scanner) {
-    System.out.println("Введите серию паспорта:");
-    String series = scanner.nextLine();
-    System.out.println("Введите номер паспорта:");
-    String number = scanner.nextLine();
+    String series = readString(scanner, "Введите серию паспорта:");
+    String number = readString(scanner, "Введите номер паспорта:");
     GetStudentDTO getStudentDTO = new GetStudentDTO(series, number);
     return studentController.getStudent(getStudentDTO);
   }
 
   private static boolean deleteStudent(Scanner scanner) {
-    System.out.println("Введите серию паспорта:");
-    String series = scanner.nextLine();
-    System.out.println("Введите номер паспорта:");
-    String number = scanner.nextLine();
+    String series = readString(scanner, "Введите серию паспорта:");
+    String number = readString(scanner, "Введите номер паспорта:");
     DeleteStudentDTO deleteStudentDTO = new DeleteStudentDTO(series, number);
     return studentController.deleteStudent(deleteStudentDTO);
   }
 
   private static boolean saveStudent(Scanner scanner) {
-    System.out.println("Введите серию паспорта:");
-    String series = scanner.nextLine();
-    System.out.println("Введите номер паспорта:");
-    String number = scanner.nextLine();
+    String series = readString(scanner, "Введите серию паспорта:");
+    String number = readString(scanner, "Введите номер паспорта:");
     StudentValidation.validatePassport(series, number);
-    System.out.println("Введите адрес:");
-    String address = scanner.nextLine();
-    System.out.println("Введите имя:");
-    String name = scanner.nextLine();
-    System.out.println("Введите фамилия:");
-    String lastName = scanner.nextLine();
-    System.out.println("Введите дату рождения(в формате yyyy-MM-dd):");
-    String birthDate = scanner.nextLine();
-    LocalDate birthDateFormated = formatStringToDate(birthDate);
-    System.out.println("Введите место рождения:");
-    String birthPlace = scanner.nextLine();
-    System.out.println("Введите факультет:");
-    String faculty = scanner.nextLine();
+
+    String address = readStringNonEmpty(scanner, "Введите адрес:");
+    String name = readStringNonEmpty(scanner, "Введите имя:");
+    String lastName = readStringNonEmpty(scanner, "Введите фамилию:");
+
+    LocalDate birthDate = readDate(scanner, "Введите дату рождения");
+
+    String birthPlace = readStringNonEmpty(scanner, "Введите место рождения:");
+    String faculty = readStringNonEmpty(scanner, "Введите факультет:");
     studentController.validateFaculty(faculty);
-    System.out.println("Введите номер телефона:");
-    String phoneNumber = scanner.nextLine();
-    System.out.println("Введите электронную почту:");
-    String eMail = scanner.nextLine();
+
+    String phoneNumber = readStringNonEmpty(scanner, "Введите номер телефона:");
+    String eMail = readStringNonEmpty(scanner, "Введите электронную почту:");
 
     SaveStudentDTO saveStudentDTO =
-        new SaveStudentDTO(name, lastName, series, number, birthDateFormated, birthPlace, faculty,
+        new SaveStudentDTO(name, lastName, series, number, birthDate, birthPlace, faculty,
             phoneNumber, eMail, address);
     return studentController.saveStudent(saveStudentDTO);
   }
